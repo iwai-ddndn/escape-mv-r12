@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#101c20"><title>Escape! Escape! ｜ R20</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101c20;color:#fff9ee;font:15px system-ui,sans-serif}main{max-width:960px;margin:auto;padding:26px 16px 48px}header,nav,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:8px}header{color:#8ed7c9;font-weight:bold;letter-spacing:.1em}h1{font:bold italic clamp(30px,7vw,52px) Arial;margin:8px 0 20px;letter-spacing:-.055em}button,a{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}button{border:1px solid #415254;border-radius:10px;background:#1d3035;padding:12px 10px;min-height:46px}nav button{flex:1;font-weight:700}button[aria-pressed=true]{background:#ffab6b;color:#192729;border-color:transparent}video{display:block;background:black;width:100%;aspect-ratio:16/9;border-radius:10px;margin:14px auto}small{font-size:12px;opacity:.8}output,time{font-variant-numeric:tabular-nums;color:#8ed7c9}.bar button{min-width:54px}.bar output{flex:1;font-size:17px}h2{font-size:15px;margin:25px 0 10px}#chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}#chapters button{text-align:left;font-size:14px}time{margin-right:8px}textarea{font:16px system-ui;width:100%;background:#192c30;border:1px solid #415254;color:white;border-radius:10px;padding:12px;margin:8px auto;min-height:98px}p,footer{font-size:13px;color:#b2c5c6}footer{margin-top:28px}a{padding:10px 0;text-underline-offset:4px}#error{color:#ffab6b}button:active{opacity:.75}@media(orientation:landscape) and (max-height:520px){video{max-height:88vh}main{padding-top:6px}header,h1{display:none}}
+</style>
+<main><header>ハイパーパンチ <small id="edition">R20　/　720p</small></header><h1>Escape! Escape!</h1>
+<nav><button id="mid" aria-pressed="true">決着〜ラスト　<small>0:28</small></button><button id="full" aria-pressed="false">全編　<small>2:36</small></button></nav>
+<video id="v" controls playsinline preload="metadata" aria-label="Escape! Escape!"></video>
+<p id="error" hidden>読み込めない場合は下のリンクから動画を直接開いてください。</p>
+<div class="bar"><output id="pos"></output><button id="prev">−1秒</button><button id="next">＋1秒</button></div>
+<button id="swap">同じ位置でR19と比較</button><br><button id="compare">冒頭の商店街を見る</button> <button style="margin-top:12px" id="loop" aria-pressed="false">リピート</button><h2>シーンから見る</h2><div id="chapters"></div>
+<h2>確認メモ</h2><p>時刻は全編基準です。メモはこの端末のブラウザだけに保存されます。</p>
+<button id="stamp">一時停止して時刻を入れる</button>
+<textarea id="memo" placeholder="気になったところをメモ" aria-label="確認メモ"></textarea>
+<div class="bar"><button id="copy">メモをコピー</button><small id="status" role="status"></small></div>
+<footer><a href="Escape_R20_ending_720p.mp4">決着〜ラストを直接開く</a><a href="Escape_R20_full_720p.mp4">全編を直接開く</a></footer>
+</main><script>
+const $=x=>document.getElementById(x),v=$('v'),memo=$('memo'),key='escape-R20-ending';
+let base=128.48, version='R20';
+function src(type){return (version==='R19'?'../r19/':'')+'Escape_'+version+'_'+type+'_720p.mp4'}
+$('loop').onclick=()=>{v.loop=!v.loop;$('loop').setAttribute('aria-pressed',v.loop)}
+$('swap').onclick=()=>{
+ const t=v.currentTime,play=!v.paused,loop=v.loop;
+ v.pause(); version=version==='R20'?'R19':'R20';
+ $('swap').textContent=version==='R20'?'同じ位置でR19と比較':'同じ位置でR20に戻る';
+ $('edition').textContent=version+'　/　720p';
+ select(base>0,t); v.loop=loop;$('loop').setAttribute('aria-pressed',loop);
+ if(play)v.play().catch(()=>{})
+};
+let resume=132.12;
+$('compare').onclick=()=>{
+ if(base){resume=base+v.currentTime; select(false,resume>=140.52?21.8:19.2)}
+ else select(true,Math.max(0,resume-128.48));
+ v.play().catch(()=>{})
+};
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function update(){if(base)$('compare').textContent=base+v.currentTime>=140.52?'冒頭の横断歩道を見る':'冒頭の商店街を見る';$('pos').textContent='本編 '+fmt(base+v.currentTime)}
+function jump(t){v.currentTime=Math.max(0,Math.min(t,v.duration||200));update()}
+function select(mid,t0=0){
+base=mid?128.48:0;$('compare').textContent=mid?'冒頭の商店街を見る':'ラストに戻る';v.loop=false;$('loop').setAttribute('aria-pressed',false);
+$('mid').setAttribute('aria-pressed',mid);$('full').setAttribute('aria-pressed',!mid);
+$('error').hidden=true;v.onloadedmetadata=()=>{if(t0)jump(t0);update()};v.src=src(mid?'ending':'full');document.querySelectorAll('footer a').forEach((a,i)=>a.href=src(i?'full':'ending'));update();
+$('chapters').replaceChildren();
+for(const [t,title] of [[0,'冒頭'],[19.2,'朝の商店街'],[22,'朝の横断歩道'],[44.52,'ホーム'],[48.72,'スマホ'],[52.92,'怪獣出現'],[55.52,'尻尾の一撃'],[57.92,'逃走'],[60.12,'転倒'],[62.52,'見上げ'],[66.72,'回避'],[69.72,'ひと息'],[72.12,'破壊後'],[83.72,'影'],[88.44,'視線'],[91.32,'白い空間'],[94.92,'分身'],[100.92,'教室'],[102.72,'会社'],[104.52,'夜の部屋'],[106.48,'表情'],[108.12,'拳を上げる'],[110.52,'巨大化'],[112.32,'対決'],[115.04,'回り込み'],[120.12,'反撃'],[121.56,'アッパー'],[123.32,'着地'],[124.92,'押し合い'],[128.48,'決着'],[129.84,'髪・後ろ姿'],[132.12,'商店街'],[135.72,'表情'],[140.52,'足元'],[143.52,'横断歩道'],[146.52,'後ろ姿'],[150.12,'ポケット'],[151.32,'小さな怪獣']]){
+if(mid&&(t<base||t>=156.16))continue;
+let b=document.createElement('button');b.innerHTML='<time>'+fmt(t)+'</time>'+title;
+b.onclick=()=>{jump(t-base);v.play().catch(()=>{});v.scrollIntoView({block:'nearest'})};$('chapters').append(b)}}
+$('mid').onclick=()=>select(true);$('full').onclick=()=>select(false);
+$('prev').onclick=()=>jump(v.currentTime-1);$('next').onclick=()=>jump(v.currentTime+1);v.ontimeupdate=update;v.onerror=()=>{$('error').hidden=false};
+try{memo.value=localStorage.getItem(key)||''}catch{}
+memo.oninput=()=>{try{localStorage.setItem(key,memo.value);$('status').textContent='端末に保存済み'}catch{$('status').textContent='保存できません。コピーしてください'}};
+$('stamp').onclick=()=>{v.pause();let f=Math.round((base+v.currentTime)*25);memo.value+=(memo.value?'\n':'')+version+' '+fmt(f/25)+':'+String(f%25).padStart(2,'0')+'　';memo.oninput();memo.focus();memo.setSelectionRange(memo.value.length,memo.value.length)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(memo.value);$('status').textContent='コピーしました'}catch{memo.select();$('status').textContent='選択済みです。コピーしてください'}};
+select(location.hash!=='#full',0)
+</script></html>
